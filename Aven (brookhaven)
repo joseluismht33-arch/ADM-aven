@@ -1,0 +1,28 @@
+-- ServerScriptService/AvenAdmin (Script)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local AvenRemote = ReplicatedStorage:FindFirstChild("AvenRemote")
+if not AvenRemote then
+    AvenRemote = Instance.new("RemoteEvent")
+    AvenRemote.Name = "AvenRemote"
+    AvenRemote.Parent = ReplicatedStorage
+end
+
+-- Lista de admins (use UserIds)
+local ADMINS = {
+    [12345678] = true, -- substitua pelos seus UserIds
+    [87654321] = true,
+}
+
+-- Quando cliente pede permissões, retorna se é admin
+AvenRemote.OnServerEvent:Connect(function(player, action, ...)
+    -- Somente ações permitidas: "RequestAdmin" (retorna true/false)
+    -- Outras ações são apenas enviados para logging aqui; o cliente fará a maior parte localmente.
+    if action == "RequestAdmin" then
+        local ok = ADMINS[player.UserId] == true
+        AvenRemote:FireClient(player, "AdminResponse", ok)
+    else
+        -- opcional: log de eventos administrativos (teleport, kick, etc)
+        print(("AvenRemote: %s solicitou %s"):format(player.Name, tostring(action)))
+    end
+end)
